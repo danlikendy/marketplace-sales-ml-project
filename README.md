@@ -1,78 +1,51 @@
-# Marketplace Sales ML Project
+# Who buys in the next 90 days
 
-ML-based system for predicting customer purchase probability within the next 90 days for an apparel e-commerce marketplace
+Apparel CRM book: **49 849** clients, purchases + message events + campaign-day totals. Target is a purchase in the next 90 days — **1.93%** positive. Accuracy is free; ranking is the job.
 
-## Goal
+Live write-up: **[danlikendy.github.io/marketplace-sales-ml-project](https://danlikendy.github.io/marketplace-sales-ml-project/)**
 
-- **Binary classification model** — predict whether a client will make a purchase within the next 90 days
-- **Feature engineering** — from purchase history, marketing campaigns and aggregated daily campaign statistics
-- **ROC-AUC optimization** — maximize the target metric and validate on a hold-out set
+---
 
-## Repository structure
+## Problem
 
-```
-.
-├── notebook.ipynb                          # Full pipeline: EDA, feature engineering, modeling, tuning, testing
-├── apparel-purchases.csv                   # Purchase history per client and product
-├── apparel-messages.csv                    # Marketing message events per client
-├── apparel-target_binary.csv               # Target: purchase in the next 90 days (0/1)
-├── full_campaign_daily_event.csv           # Daily aggregates of campaign events
-├── full_campaign_daily_event_channel.csv   # Daily aggregates of campaign events by channel
-├── requirements.txt                        # Python dependencies
-└── README.md
-```
+If you score after the label window you leak. Cutoff in the notebook is **2023-11-18** (max purchase date minus 90 days). Category ids come in as a string list; ids **1–10** are gender/sale markers, not merch.
 
-## Requirements
+Default CatBoost CV **lost** to sklearn GradientBoosting (0.686 vs 0.726). After a 12-candidate search, CatBoost CV is **0.7272** — a hair above GB. Hold-out ROC-AUC **0.7596** on one stratified 80/20. I quote the printed test cell, including F1 **0.136** at threshold **0.698**. That is what a 2% class looks like when you actually pick a cutoff.
 
-- Python 3.10+
-- Dependencies: see `requirements.txt`
+## What I shipped
 
-## Setup and run
+| Piece | Choice |
+|---|---|
+| Target | buy in next 90 days (`0/1`) |
+| Features | RFM-style purchases, merch flags, send/open/click, campaign context |
+| Leak guard | `date <= cutoff` only |
+| Models | LogReg, RF, sklearn GB, CatBoost (`auto_class_weights=Balanced`) |
+| Tune | RandomizedSearchCV, 5-fold, scoring ROC-AUC |
+| Hold-out (printed) | **ROC-AUC 0.760**, F1 0.136, P 0.092, R 0.266, acc 0.935 |
+| CV (tuned CatBoost) | **0.7272** |
+
+Recency, frequency, money, and mail engagement sit at the top of the CatBoost importances / SHAP in that run.
+
+## Run
 
 ```bash
-# Clone and enter project
-git clone https://github.com/danlikendy/marketplace-sales-ml-project.git
-cd marketplace-sales-ml-project
-
-# Create virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-
-# Install dependencies
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Run notebook (Jupyter)
-jupyter notebook notebook.ipynb
+pytest tests/ -q
 ```
 
-Data files (`apparel-purchases.csv`, `apparel-messages.csv`, `apparel-target_binary.csv`, `full_campaign_daily_event.csv`, `full_campaign_daily_event_channel.csv`) must be in the project root or in `/datasets/` (notebook checks both)
+Notebook: `notebooks/eda_and_training.ipynb`. CSVs are **not** in git. Drop them in the repo root (or `datasets/` / `/datasets/`) and keep kernel cwd = root.
 
-## Methods
+More: [docs/RUN.md](docs/RUN.md) · [docs/API.md](docs/API.md)
 
-| Area            | Tools / approach                                                        |
-|-----------------|--------------------------------------------------------------------------|
-| Data            | pandas, numpy                                                           |
-| Visualization   | matplotlib, seaborn                                                     |
-| Feature eng.    | RFM-style aggregates, category-tree parsing, campaign-event funnels      |
-| Models          | LogisticRegression, RandomForestClassifier, GradientBoostingClassifier, CatBoostClassifier |
-| Preprocessing   | ColumnTransformer, Pipeline, StandardScaler, OneHotEncoder              |
-| Tuning          | GridSearchCV / RandomizedSearchCV, StratifiedKFold cross-validation     |
-| Explainability  | Feature importances, SHAP                                               |
-| Metrics         | ROC-AUC (primary), F1-score, accuracy, precision, recall                |
+## Layout
 
-## Success criteria
+```
+src/           category parse, 90-day feature cutoff
+tests/
+notebooks/     join → features → grids → SHAP
+```
 
-- Best model: **ROC-AUC ≥ 0.75** on the hold-out test set
-- Stable cross-validation results and reproducible pipeline
-- Clear, interpretable feature contributions for the marketing team
+---
 
-## Results
-
-| Model | CV ROC-AUC |
-|-------|------------|
-| LogisticRegression | 0.7249 ± 0.0268 |
-| RandomForest | 0.6791 ± 0.0216 |
-| GradientBoosting | 0.7259 ± 0.0207 |
-| CatBoost (tuned) | **0.7272** |
-
-Final hold-out test: **ROC-AUC = 0.7596**, with optimal F1 threshold ≈ 0.70.
+Artem Tsygantsov · [tsygantsov.ru](https://tsygantsov.ru) · MIT
