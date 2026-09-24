@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marketplace 90-day purchase — Tsygantsov</title>
+  <meta name="description" content="Rank apparel clients for a purchase in the next 90 days. Hold-out ROC-AUC 0.760. Positive rate 1.93%." />
+  <style>
+    :root {
+      --bg: #12110f;
+      --fg: #e8e2d6;
+      --muted: #9a9284;
+      --line: #2a2722;
+      --accent: #c45c3e;
+      --ok: #c4b48a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); }
+    body {
+      font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    h1 { font-size: 1.55rem; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 8px; }
+    h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ok); margin: 36px 0 10px; font-weight: 600; }
+    p { margin: 0 0 12px; }
+    a { color: var(--fg); }
+    .sub { color: var(--muted); margin-bottom: 28px; }
+    .rule { height: 1px; background: var(--line); margin: 28px 0; }
+    .nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 560px) { .nums { grid-template-columns: repeat(4, 1fr); } }
+    .num {
+      border: 1px solid var(--line);
+      padding: 12px 12px 10px;
+    }
+    .num b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .num span { color: var(--muted); font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86rem; }
+    pre {
+      background: #0c0b0a;
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .warn { color: var(--accent); font-size: 0.9rem; }
+    footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+    .links a { margin-right: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Who buys in the next 90 days</h1>
+  <p class="sub">Apparel CRM ranker. Artem Tsygantsov, 2026.</p>
+  <p class="links">
+    <a href="https://github.com/danlikendy/marketplace-sales-ml-project">repo</a>
+    <a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/docs/RUN.md">run</a>
+    <a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/docs/API.md">api</a>
+  </p>
+
+  <div class="rule"></div>
+
+  <h2>Why it exists</h2>
+  <p>49 849 clients. About <strong>1.93%</strong> buy in the next 90 days. Accuracy is a trap. Marketing needs a ranked list they can cut to budget, not a 0.5 threshold.</p>
+  <p>Features stop on <span class="mono">2023-11-18</span> (max purchase date minus 90 days). Purchases, messages, and campaign-day stats after that stay out of X.</p>
+
+  <h2>Numbers I will defend</h2>
+  <div class="nums">
+    <div class="num"><b>49 849</b><span>clients</span></div>
+    <div class="num"><b>1.93%</b><span>buy in 90 days</span></div>
+    <div class="num"><b>0.760</b><span>hold-out ROC-AUC</span></div>
+    <div class="num"><b>0.136</b><span>F1 at thr ≈ 0.70</span></div>
+  </div>
+  <p style="margin-top:14px">Printed test cell: ROC-AUC <span class="mono">0.7596</span>, F1 <span class="mono">0.1364</span>, precision <span class="mono">0.0917</span>, recall <span class="mono">0.2656</span>, accuracy <span class="mono">0.9352</span>. Accuracy is the majority class. Untuned CatBoost CV (0.686) lost to sklearn GB (0.726); tuned CatBoost CV is <span class="mono">0.7272</span>. Hold-out above CV is one split — I do not sell it as “the model jumped.”</p>
+
+  <h2>Run</h2>
+  <pre>pip install -r requirements.txt
+pytest tests/ -q
+# CSVs not in git; kernel cwd = repo root</pre>
+
+  <h2>Hold-out (printed)</h2>
+  <table>
+    <thead><tr><th></th><th></th></tr></thead>
+    <tbody>
+      <tr><td>ROC-AUC</td><td>0.760</td></tr>
+      <tr><td>F1 @ 0.698</td><td>0.136</td></tr>
+      <tr><td>Precision / recall</td><td>0.092 / 0.266</td></tr>
+      <tr><td>Tuned CatBoost CV AUC</td><td>0.727</td></tr>
+    </tbody>
+  </table>
+
+  <p class="warn">A ranking aid for campaigns, not an auto-send.</p>
+
+  <footer>
+    MIT · <a href="https://tsygantsov.ru">tsygantsov.ru</a>
+  </footer>
+</body>
+</html>
