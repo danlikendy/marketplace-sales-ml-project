@@ -1,8 +1,9 @@
-# Who buys in the next 90 days
+# Purchase prediction · A 90-day horizon with rare positives
+
+[Interactive study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Reproduction](#run)
 
 Apparel CRM book: **49 849** clients, purchases + message events + campaign-day totals. Target is a purchase in the next 90 days — **1.93%** positive. Accuracy is free; ranking is the job.
 
-Live write-up: **[danlikendy.github.io/marketplace-sales-ml-project](https://danlikendy.github.io/marketplace-sales-ml-project/)**
 
 ---
 
@@ -10,7 +11,7 @@ Live write-up: **[danlikendy.github.io/marketplace-sales-ml-project](https://dan
 
 If you score after the label window you leak. Cutoff in the notebook is **2023-11-18** (max purchase date minus 90 days). Category ids come in as a string list; ids **1–10** are gender/sale markers, not merch.
 
-Default CatBoost CV **lost** to sklearn GradientBoosting (0.686 vs 0.726). After a 12-candidate search, CatBoost CV is **0.7272** — a hair above GB. Hold-out ROC-AUC **0.7596** on one stratified 80/20. I quote the printed test cell, including F1 **0.136** at threshold **0.698**. That is what a 2% class looks like when you actually pick a cutoff.
+The historical run used test labels to select the F1 threshold, so its threshold-dependent metrics are optimistic estimates. The revised notebook uses stratified splits for training and tuning (64%), threshold selection (16%) and final scoring (20%). Compare average precision with test prevalence. Because the historical test set has already been examined, use a fresh cohort for independent confirmation.
 
 ## What I shipped
 
@@ -21,10 +22,9 @@ Default CatBoost CV **lost** to sklearn GradientBoosting (0.686 vs 0.726). After
 | Leak guard | `date <= cutoff` only |
 | Models | LogReg, RF, sklearn GB, CatBoost (`auto_class_weights=Balanced`) |
 | Tune | RandomizedSearchCV, 5-fold, scoring ROC-AUC |
-| Hold-out (printed) | **ROC-AUC 0.760**, F1 0.136, P 0.092, R 0.266, acc 0.935 |
-| CV (tuned CatBoost) | **0.7272** |
+| Evaluation | ROC-AUC, average precision, precision, recall and F1 with the threshold frozen before testing |
 
-Recency, frequency, money, and mail engagement sit at the top of the CatBoost importances / SHAP in that run.
+Re-run with the source data before quoting updated scores.
 
 ## Run
 
