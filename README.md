@@ -1,8 +1,9 @@
 # Purchase prediction · A 90-day horizon with rare positives
 
+[Interactive study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Reproduction](#run)
+
 Apparel CRM book: **49 849** clients, purchases + message events + campaign-day totals. Target is a purchase in the next 90 days — **1.93%** positive. Accuracy is free; ranking is the job.
 
-Live write-up: **[danlikendy.github.io/marketplace-sales-ml-project](https://danlikendy.github.io/marketplace-sales-ml-project/)**
 
 ---
 
