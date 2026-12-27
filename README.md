@@ -13,6 +13,10 @@ If you score after the label window you leak. Cutoff in the notebook is **2023-1
 
 The historical run used test labels to select the F1 threshold, so its threshold-dependent metrics are optimistic estimates. The revised notebook uses stratified splits for training and tuning (64%), threshold selection (16%) and final scoring (20%). Compare average precision with test prevalence. Because the historical test set has already been examined, use a fresh cohort for independent confirmation.
 
+## Campaign cutoff regression test
+
+The earlier feature builder aggregated daily totals across the entire campaign before joining to filtered messages. A post-cutoff click could therefore change an earlier customer's features. The [builder](src/campaign.py) now filters both tables before aggregation. The [test](tests/test_campaign.py) adds 999 late clicks and a later recipient. Neither may change the snapshot. Run the notebook from the repository root so it can import the tested module.
+
 ## What I shipped
 
 | Piece | Choice |
