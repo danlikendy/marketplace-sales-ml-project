@@ -42,16 +42,24 @@ dl{display:block;padding:10px 0}dl div{display:flex;align-items:baseline;justify
 form{padding:16px}input{height:36px}footer{padding-inline:8px}footer span{margin:0;width:100%}
 }
 </style></head><body>
-<main id="study"><header><small>Applied machine learning · E-commerce</small><h1>What does a purchase alert cost?</h1><p>Only about two customers in a hundred bought within the target window. A campaign needs a threshold as well as a ranking.</p></header>
+<main id="study"><header><small>Applied machine learning · E-commerce</small><h1>What does a purchase alert cost?</h1><p>At 50% recall and a 5% false positive rate, a list of 10,000 customers at the historical purchase rate would produce about 97 buyers and 490 false alerts. Try changing the purchase rate below.</p></header>
 <dl><div><dt>Customers</dt><dd>49,849</dd></div><div><dt>Positive share</dt><dd>1.93%</dd></div><div><dt>Horizon</dt><dd>90 days</dd></div></dl>
-<h2>Separate the decisions</h2><p>Purchase history and messaging activity are cut off 90 days before the latest purchase date. Confirm that this date matches the supplied label window before using the results elsewhere. The split is across customers, so it cannot establish stability over time.</p><p>The earlier analysis chose an F1 cutoff using test labels. That makes its F1 unsuitable for estimating campaign performance. The revised workflow fits and tunes on 64%, selects the cutoff on 16% and scores on 20%.</p><h2>How a future click enters a past prediction</h2><p>A campaign has two clicks before the cutoff, three on the cutoff date and 999 the following day. Filtering only the customer messages would still leave 1,004 clicks in the campaign total. Filtering daily totals before joining leaves five. This synthetic case is now a regression test.</p><h2>Read the precision–recall tradeoff</h2><p>Average precision summarizes the ranking against a prevalence baseline. A campaign also needs the expected number of contacts and false positives. The following illustration uses hypothetical operating rates.</p>
-<h2>Plan a campaign</h2><p>Set the audience size, recall and false positive rate. This is a scenario calculator. No model was fitted to these inputs.</p>
+<h2>Separate the decisions</h2><p>The historical export suggests a cutoff of 18 November 2023. We keep this date fixed so later transactions cannot move it. The label provider still needs to confirm the following 90 days. The split is across customers, so it cannot establish stability over time.</p><p>The earlier analysis chose an F1 cutoff using test labels. That makes its F1 unsuitable for estimating campaign performance. The revised workflow fits and tunes on 64%, selects the cutoff on 16% and scores on 20%.</p><h2>Which purchases count?</h2>
+<p>Count the scoring day as day zero. The 30-day window begins on 20 October and ends on 18 November. Including 19 October would give us 31 days.</p>
+<form id="windowLab">
+<label>Days before scoring<b id="days"></b><input id="age" type="range" min="-1" max="181" value="29" aria-label="Days before scoring"></label>
+<output id="windows" aria-live="polite"></output>
+<button type="reset">Reset date</button></form>
+<h2>Who picks the categories?</h2>
+<p>Imagine a category that appears only among test customers. If we rank categories across the whole export, it could displace a category seen during training. Each training fold now picks its own 15 most frequent merchandise IDs. A category listed twice on a single line counts once.</p>
+<h2>How a future click enters a past prediction</h2><p>A campaign has two clicks before the cutoff, three on the cutoff date and 999 the following day. Filtering only the customer messages would still leave 1,004 clicks in the campaign total. Filtering daily totals before joining leaves five. This synthetic case is now a regression test.</p><h2>Read the precision–recall tradeoff</h2><p>Average precision summarizes the ranking against a prevalence baseline. A campaign also needs the expected number of contacts and false positives. The following illustration uses hypothetical operating rates.</p>
+<h2>Plan a campaign</h2><p>Set audience size, purchase rate, recall and false positive rate. Counts are rounded to the nearest customer. This is a scenario calculator. No model was fitted to these inputs.</p>
 <form id="lab"><div id="inputs"></div><output aria-live="polite" id="result"></output><button type="reset">Reset inputs</button></form>
 <small>All calculations run in your browser. Inputs stay on this device.</small>
 <h2>Interpretation and limits</h2><p>A high purchase score does not show that a message causes a purchase. A randomized holdout would be needed to measure incremental sales. The original source tables are external, so updated scores are pending.</p>
 </main><footer><a href="https://danlikendy.github.io/danlikendy/">All studies</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project#readme">Project README</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/docs/index.html">Page source</a><span>© 2026 Artem Tsygantsov</span></footer>
 <script>
-const fields=[["Customers",1000,50000,10000,100],["Recall (%)",0,100,50],["False positive rate (%)",0,100,5,0.1]];
+const fields=[["Customers",1000,50000,10000,100],["Purchase rate (%)",0,100,1.93,0.01],["Recall (%)",0,100,50],["False positive rate (%)",0,100,5,0.1]];
 const form=document.querySelector('#lab');
 const inputs=fields.map(([name,min,max,value,step=1])=>{
   const label=document.createElement('label'), input=document.createElement('input'), number=document.createElement('b');
@@ -68,8 +76,30 @@ function render(){
   });
   document.querySelector('#result').textContent=calculate(values);
 }
-function calculate([n,r,f]){const a=Math.round(n*.0193*r/100),b=Math.round(n*.9807*f/100);return (a+b)+' contacts · '+a+' buyers · '+b+' false alerts · '+(a+b?(100*a/(a+b)).toFixed(1)+'%':'undefined')+' precision'}
+function calculate([n,p,r,f]){
+  const buyers=Math.round(n*p*r/10000);
+  const alerts=Math.round(n*(100-p)*f/10000);
+  const total=buyers+alerts;
+  const precision=total ? (100*buyers/total).toFixed(1)+'% precision' : 'precision undefined';
+  return total+' contacts · '+buyers+' buyers · '+alerts+' false alerts · '+precision;
+}
+function explain(age){
+  const date=new Date(Date.UTC(2023,10,18-age)).toISOString().slice(0,10);
+  const spans=[30,90,180].filter(days=>age>=0 && age<days);
+  const message=age<0 ? 'After scoring, excluded from all features' :
+    spans.length ? 'Included in windows (days) · '+spans.join(', ') : 'Earlier history only';
+  return date+' · '+message;
+}
+const windowLab=document.querySelector('#windowLab');
+function updateWindow(){
+  const age=Number(document.querySelector('#age').value);
+  document.querySelector('#days').textContent=age<0?'1 day after':age;
+  document.querySelector('#windows').textContent=explain(age);
+}
+windowLab.oninput=updateWindow;
+windowLab.onreset=()=>requestAnimationFrame(updateWindow);
+updateWindow();
 form.oninput=render;
 form.onreset=()=>requestAnimationFrame(render);
 render();
-</script></body></html> 
+</script></body></html>
