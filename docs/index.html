@@ -97,9 +97,16 @@ function updateWindow(){
   document.querySelector('#windows').textContent=explain(age);
 }
 windowLab.oninput=updateWindow;
-windowLab.onreset=()=>requestAnimationFrame(updateWindow);
+function resetRanges(event, refresh){
+  event.preventDefault();
+  for(const input of event.currentTarget.querySelectorAll('input[type=range]')){
+    input.value=input.defaultValue;
+  }
+  refresh();
+}
+windowLab.onreset=event=>resetRanges(event,updateWindow);
 updateWindow();
 form.oninput=render;
-form.onreset=()=>requestAnimationFrame(render);
+form.onreset=event=>resetRanges(event,render);
 render();
 </script></body></html>
