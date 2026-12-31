@@ -1,25 +1,24 @@
-# Run
+# Reproduce the analysis
 
-Python 3.10+. From the **repo root**.
+Use Python 3.11 or 3.12 from the repository root.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-pytest tests/ -q
+python -m pip install -r requirements.txt
+python -m pytest tests -q
 jupyter notebook notebooks/eda_and_training.ipynb
 ```
 
-CSVs are **not** in git (too large). Put them next to the notebook search paths: repo root, `datasets/`, or `/datasets/`.
+Restart the kernel and run all cells in order. The notebook searches datasets/ under the repository root, the root itself, then /datasets/. Keep the four CSVs together and outside version control.
 
-| File | Role |
+| File | Required fields |
 |---|---|
-| `apparel-purchases.csv` | line items |
-| `apparel-messages.csv` | send/open/click/… |
-| `apparel-target_binary.csv` | buy in next 90 days, 0/1 |
-| `full_campaign_daily_event.csv` | campaign-day totals |
-| `full_campaign_daily_event_channel.csv` | same, by channel |
+| apparel-purchases.csv | client_id, date, quantity, price, message_id, category_ids |
+| apparel-messages.csv | client_id, date, message_id, event, channel, bulk_campaign_id |
+| apparel-target_binary.csv | client_id, target (0 or 1) |
+| full_campaign_daily_event.csv | bulk_campaign_id, date, count_* or nunique_* fields |
 
-The kernel cwd should be the repo root. Features must stop at `feature_cutoff` — the last 90 days are the label.
+Use consistent customer keys and a shared local calendar. Verify that campaign totals were available by the scoring date and that labels cover the next 90 complete days. A later export must retain the same cutoff for the same labels. For a new cohort, update the cutoff and labels together.
 
-CatBoost is only in the notebook. Tests do not install it.
+Seed 42 controls splits and search. The fit partition needs at least five examples per class for stratification. Both held-out sets need both outcomes. Record package versions, export identifiers, cutoff and split sizes with each run. Keep customer records and notebook outputs private. SHAP is optional for interpretation.

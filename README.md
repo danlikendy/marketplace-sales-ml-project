@@ -1,55 +1,28 @@
-# Purchase prediction · A 90-day horizon with rare positives
+# Who will buy in the next 90 days?
 
-[Interactive study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Reproduction](#run)
+[Interactive study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Notebook](notebooks/eda_and_training.ipynb) · [Reproduction](docs/RUN.md) · [Feature definitions](docs/API.md)
 
-Apparel CRM book: **49 849** clients, purchases + message events + campaign-day totals. Target is a purchase in the next 90 days — **1.93%** positive. Accuracy is free; ranking is the job.
+An apparel retailer wants to rank customers for a campaign. In the historical export, 1.93% of 49,849 customers bought within the target window. At that rate, even a small false positive rate can dominate the contact list. The interactive study lets you vary these assumptions.
 
+**Evidence status.** The original CSVs are external. The counts above describe the historical export. The revised pipeline has been exercised on synthetic data only. The earlier analysis used test labels to choose the F1 threshold, so its threshold metrics are retired.
 
----
+## How the evaluation works
 
-## Problem
+1. Freeze activity at the end of 18 November 2023. Confirm with the data provider that labels cover 19 November 2023 through 16 February 2024 before interpreting scores.
+2. Join one binary label per customer to purchase lines, message events and campaign totals. Filter both messages and campaign days before aggregation. A 30-day feature includes ages 0 through 29.
+3. Split customers into fit (64%), threshold validation (16%) and test (20%) groups. Within each training fold, select the 15 most frequent merchandise IDs and fit preprocessing. Held-out popularity cannot select columns.
+4. Compare logistic regression, random forest, gradient boosting and CatBoost by five-fold ROC-AUC. Tune CatBoost as a prespecified candidate. Select the F1 threshold on validation and freeze it before scoring the test group.
+5. Report average precision alongside test prevalence, ROC-AUC, precision, recall and F1. F1 gives no price to a wasted contact. For a fixed budget, also evaluate precision at the actual campaign capacity.
 
-If you score after the label window you leak. Cutoff in the notebook is **2023-11-18** (max purchase date minus 90 days). Category ids come in as a string list; ids **1–10** are gender/sale markers, not merch.
+The split measures separation among customers at one date. The previously inspected cohort cannot establish future performance. Repeat on an untouched later cohort and use a randomized control group to estimate incremental purchases.
 
-The historical run used test labels to select the F1 threshold, so its threshold-dependent metrics are optimistic estimates. The revised notebook uses stratified splits for training and tuning (64%), threshold selection (16%) and final scoring (20%). Compare average precision with test prevalence. Because the historical test set has already been examined, use a fresh cohort for independent confirmation.
-
-## Campaign cutoff regression test
-
-The earlier feature builder aggregated daily totals across the entire campaign before joining to filtered messages. A post-cutoff click could therefore change an earlier customer's features. The [builder](src/campaign.py) now filters both tables before aggregation. The [test](tests/test_campaign.py) adds 999 late clicks and a later recipient. Neither may change the snapshot. Run the notebook from the repository root so it can import the tested module.
-
-## What I shipped
-
-| Piece | Choice |
-|---|---|
-| Target | buy in next 90 days (`0/1`) |
-| Features | RFM-style purchases, merch flags, send/open/click, campaign context |
-| Leak guard | `date <= cutoff` only |
-| Models | LogReg, RF, sklearn GB, CatBoost (`auto_class_weights=Balanced`) |
-| Tune | RandomizedSearchCV, 5-fold, scoring ROC-AUC |
-| Evaluation | ROC-AUC, average precision, precision, recall and F1 with the threshold frozen before testing |
-
-Re-run with the source data before quoting updated scores.
-
-## Run
+## Run the tests
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest tests/ -q
+python -m pip install numpy pandas scikit-learn pytest
+python -m pytest tests -q
 ```
 
-Notebook: `notebooks/eda_and_training.ipynb`. CSVs are **not** in git. Drop them in the repo root (or `datasets/` / `/datasets/`) and keep kernel cwd = root.
+The tests use synthetic fixtures. See [the run guide](docs/RUN.md) for the original data contract and training steps.
 
-More: [docs/RUN.md](docs/RUN.md) · [docs/API.md](docs/API.md)
-
-## Layout
-
-```
-src/           category parse, 90-day feature cutoff
-tests/
-notebooks/     join → features → grids → SHAP
-```
-
----
-
-Artem Tsygantsov · [tsygantsov.ru](https://tsygantsov.ru) · MIT
+Artem Tsygantsov · [Portfolio](https://tsygantsov.ru/)
