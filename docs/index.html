@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What does a purchase alert cost? · Artem Tsygantsov</title><meta name="description" content="Only about two customers in a hundred bought within the target window. A campaign needs a threshold as well as a ranking.">
-<meta name="color-scheme" content="light">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace · Customer ranking · Artem Tsygantsov</title>
 <style>
+
 :root{color-scheme:only light;background:#fff;color:#161616;--rule:#e2e2e2;--muted:#575757}
 *{box-sizing:border-box}
 body{max-width:760px;margin:0 auto;background:#fff;font:19px/1.6 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
@@ -24,89 +24,34 @@ dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-bl
 dt,small{font-size:.8rem;line-height:1.55;color:var(--muted)}
 dd{font-size:clamp(1.35rem,3.5vw,1.85rem);letter-spacing:-.025em;font-weight:400;margin:3px 0 0}
 dd,b,output{font-variant-numeric:tabular-nums}
-form{margin:18px 0 10px;padding:22px 24px;border:1px solid #d8d8d8;border-radius:8px}
-label{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:.875rem;font-weight:500;margin-bottom:12px}
-b{font-weight:600}
-input,progress{grid-column:1/-1;min-width:0;width:100%;margin:0;accent-color:#161616}
-input{height:28px;cursor:pointer}
-progress{height:10px}
-button{font:500 .8125rem system-ui,sans-serif;padding:10px 16px;background:#fff;color:#161616;border:1px solid #aaa;border-radius:5px;cursor:pointer}
-button:hover{background:#f5f5f5;border-color:#161616}
-output{display:block;border-top:1px solid var(--rule);padding:16px 0;font-size:1.06rem;font-weight:600}
-summary{cursor:pointer}code{font-size:.85em}
-footer{border-top:1px solid var(--rule);padding:12px 14px 32px}
-footer span{margin-left:auto;color:var(--muted);font-weight:400;padding:10px}
-@media(max-width:600px){
-main{padding:36px 18px 24px}body{font-size:17px}
-dl{display:block;padding:10px 0}dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0}dd{font-size:1.05rem;margin:0;text-align:right}
-form{padding:16px}input{height:36px}footer{padding-inline:8px}footer span{margin:0;width:100%}
-}
+table{width:100%;border-collapse:collapse;font: .88rem/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:24px 0}
+th,td{text-align:left;border-bottom:1px solid var(--rule);padding:12px 5px}
+th{font-weight:500}thead th,caption{color:#555}
+caption{text-align:left;font-size:.8rem;padding-bottom:6px}
+figure{margin:26px 0}
+figcaption{font: .82rem/1.55 system-ui,sans-serif;color:#555;margin:14px 0}
+footer{border-top:1px solid var(--rule);padding:14px 14px 28px}
+footer span{margin-left:auto;color:#555}
+code{font-size:.85em}pre{white-space:pre-wrap;background:#f7f7f5;padding:18px;line-height:1.45;font-size:1rem}
+@media(max-width:560px){main{padding:34px 16px}body{font-size:17px}table{font-size:.74rem}th,td{padding:10px 2px}footer span{margin:10px}dd{font-size:1.4rem}}
 </style></head><body>
-<main id="study"><header><small>Applied machine learning · E-commerce</small><h1>What does a purchase alert cost?</h1><p>At 50% recall and a 5% false positive rate, a list of 10,000 customers at the historical purchase rate would produce about 97 buyers and 490 false alerts. Try changing the purchase rate below.</p></header>
-<dl><div><dt>Customers</dt><dd>49,849</dd></div><div><dt>Positive share</dt><dd>1.93%</dd></div><div><dt>Horizon</dt><dd>90 days</dd></div></dl>
-<h2>Separate the decisions</h2><p>The historical export suggests a cutoff of 18 November 2023. We keep this date fixed so later transactions cannot move it. The label provider still needs to confirm the following 90 days. The split is across customers, so it cannot establish stability over time.</p><p>The earlier analysis chose an F1 cutoff using test labels. That makes its F1 unsuitable for estimating campaign performance. The revised workflow fits and tunes on 64%, selects the cutoff on 16% and scores on 20%.</p><h2>Which purchases count?</h2>
-<p>Count the scoring day as day zero. The 30-day window begins on 20 October and ends on 18 November. Including 19 October would give us 31 days.</p>
-<form id="windowLab">
-<label>Days before scoring<b id="days"></b><input id="age" type="range" min="-1" max="181" value="29" aria-label="Days before scoring"></label>
-<output id="windows" aria-live="polite"></output>
-<button type="reset">Reset date</button></form>
-<h2>Who picks the categories?</h2>
-<p>Imagine a category that appears only among test customers. If we rank categories across the whole export, it could displace a category seen during training. Each training fold now picks its own 15 most frequent merchandise IDs. A category listed twice on a single line counts once.</p>
-<h2>How a future click enters a past prediction</h2><p>A campaign has two clicks before the cutoff, three on the cutoff date and 999 the following day. Filtering only the customer messages would still leave 1,004 clicks in the campaign total. Filtering daily totals before joining leaves five. This synthetic case is now a regression test.</p><h2>Read the precision–recall tradeoff</h2><p>Average precision summarizes the ranking against a prevalence baseline. A campaign also needs the expected number of contacts and false positives. The following illustration uses hypothetical operating rates.</p>
-<h2>Plan a campaign</h2><p>Set audience size, purchase rate, recall and false positive rate. Counts are rounded to the nearest customer. This is a scenario calculator. No model was fitted to these inputs.</p>
-<form id="lab"><div id="inputs"></div><output aria-live="polite" id="result"></output><button type="reset">Reset inputs</button></form>
-<small>All calculations run in your browser. Inputs stay on this device.</small>
-<h2>Interpretation and limits</h2><p>A high purchase score does not show that a message causes a purchase. A randomized holdout would be needed to measure incremental sales. The original source tables are external, so updated scores are pending.</p>
-</main><footer><a href="https://danlikendy.github.io/danlikendy/">All studies</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project#readme">Project README</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/docs/index.html">Page source</a><span>© 2026 Artem Tsygantsov</span></footer>
-<script>
-const fields=[["Customers",1000,50000,10000,100],["Purchase rate (%)",0,100,1.93,0.01],["Recall (%)",0,100,50],["False positive rate (%)",0,100,5,0.1]];
-const form=document.querySelector('#lab');
-const inputs=fields.map(([name,min,max,value,step=1])=>{
-  const label=document.createElement('label'), input=document.createElement('input'), number=document.createElement('b');
-  Object.assign(input,{type:'range',min,max,step,defaultValue:value});
-  input.setAttribute('aria-label',name);
-  label.append(name,number,input);
-  document.querySelector('#inputs').append(label);
-  return input;
-});
-function render(){
-  const values=inputs.map(input=>{
-    input.previousElementSibling.textContent=input.value;
-    return Number(input.value);
-  });
-  document.querySelector('#result').textContent=calculate(values);
-}
-function calculate([n,p,r,f]){
-  const buyers=Math.round(n*p*r/10000);
-  const alerts=Math.round(n*(100-p)*f/10000);
-  const total=buyers+alerts;
-  const precision=total ? (100*buyers/total).toFixed(1)+'% precision' : 'precision undefined';
-  return total+' contacts · '+buyers+' buyers · '+alerts+' false alerts · '+precision;
-}
-function explain(age){
-  const date=new Date(Date.UTC(2023,10,18-age)).toISOString().slice(0,10);
-  const spans=[30,90,180].filter(days=>age>=0 && age<days);
-  const message=age<0 ? 'After scoring, excluded from all features' :
-    spans.length ? 'Included in windows (days) · '+spans.join(', ') : 'Earlier history only';
-  return date+' · '+message;
-}
-const windowLab=document.querySelector('#windowLab');
-function updateWindow(){
-  const age=Number(document.querySelector('#age').value);
-  document.querySelector('#days').textContent=age<0?'1 day after':age;
-  document.querySelector('#windows').textContent=explain(age);
-}
-windowLab.oninput=updateWindow;
-function resetRanges(event, refresh){
-  event.preventDefault();
-  for(const input of event.currentTarget.querySelectorAll('input[type=range]')){
-    input.value=input.defaultValue;
-  }
-  refresh();
-}
-windowLab.onreset=event=>resetRanges(event,updateWindow);
-updateWindow();
-form.oninput=render;
-form.onreset=event=>resetRanges(event,render);
-render();
-</script></body></html>
+<main><header><small>Marketplace · Customer ranking</small><h1>Which purchases belong in a 90-day forecast?</h1><p>An apparel retailer wants to rank customers by their chance of buying in the next 90 days. The first test of the pipeline is whether adding a purchase from tomorrow changes the features computed today.</p></header>
+<dl><div><dt>Historical customers</dt><dd>49,849</dd></div><div><dt>Purchase rate</dt><dd>1.93%</dd></div><div><dt>Horizon</dt><dd>90 days</dd></div></dl>
+<h2>Separate the history from the outcome</h2>
+<p>The original export is external. The figures above describe that export. The revised code has been tested on synthetic records. There is no verified holdout performance for the revised pipeline.</p>
+<p>The proposed feature cutoff is the end of 18 November 2023. The intended target window runs from 19 November through 16 February 2024. The data provider still needs to confirm these label dates. The last event in a file cannot establish them.</p>
+<h2>Replay the boundary test</h2>
+<p>The following four transaction lines belong to a single synthetic customer. A 30-day feature includes the cutoff day and the previous 29 days. The same code filters future events before any lifetime totals are computed.</p>
+<table><caption>Four rows from the purchase feature test · arbitrary amount units</caption><thead><tr><th>Date</th><th>Amount</th><th>History</th><th>30 days</th></tr></thead><tbody>
+<tr><td>19 Oct</td><td>4</td><td>Yes</td><td>No</td></tr>
+<tr><td>20 Oct</td><td>2</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>18 Nov, 23:00</td><td>1</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>19 Nov</td><td>8</td><td>No</td><td>No</td></tr></tbody></table>
+<p>Historical spending totals 7 units. The 30-day window contains two lines worth 3 units. The test compares every generated purchase feature before and after removing the future line. Both outputs match. The same check runs with 90-day and 180-day windows.</p>
+<h2>What else could leak?</h2>
+<p>Popular merchandise IDs become feature columns. Selecting those IDs from all customers would let held-out baskets influence training. The pipeline selects its vocabulary from the fitting customers in each fold. A separate test changes a held-out basket and checks that the selected IDs stay fixed.</p>
+<h2>How to evaluate the campaign</h2>
+<p>The earlier analysis selected the F1 cutoff using test labels. Those threshold results are retired. The revised plan allocates 64% of customers to fitting, 16% to choosing a cutoff and 20% to final evaluation. For a campaign with limited contacts, report how many actual buyers appear in the first budgeted positions.</p>
+<p>A buyer may have purchased without an offer. To measure incremental purchases, randomly withhold the offer from part of the eligible group and compare subsequent purchases.</p>
+<p>Run <code>python -m pytest tests/test_snapshot.py -q</code> to reproduce the boundary checks. The <a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/docs/RUN.md">run guide</a> describes the external inputs needed to train the models.</p>
+</main><footer><a href="https://danlikendy.github.io/danlikendy/">All studies</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project#readme">README</a><a href="https://github.com/danlikendy/marketplace-sales-ml-project/blob/main/src/purchases.py">Source code</a><span>© Artem Tsygantsov</span></footer></body></html>

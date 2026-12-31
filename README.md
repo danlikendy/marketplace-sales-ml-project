@@ -1,8 +1,8 @@
 # Who will buy in the next 90 days?
 
-[Interactive study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Notebook](notebooks/eda_and_training.ipynb) · [Reproduction](docs/RUN.md) · [Feature definitions](docs/API.md)
+[Feature timing study](https://danlikendy.github.io/marketplace-sales-ml-project/) · [Notebook](notebooks/eda_and_training.ipynb) · [Reproduction](docs/RUN.md) · [Feature definitions](docs/API.md)
 
-An apparel retailer wants to rank customers for a campaign. In the historical export, 1.93% of 49,849 customers bought within the target window. At that rate, even a small false positive rate can dominate the contact list. The interactive study lets you vary these assumptions.
+An apparel retailer wants to rank customers for a campaign. In the historical export, 1.93% of 49,849 customers bought within the target window. At that rate, even a small false positive rate can dominate the contact list. The study traces a synthetic purchase history across the forecast cutoff.
 
 **Evidence status.** The original CSVs are external. The counts above describe the historical export. The revised pipeline has been exercised on synthetic data only. The earlier analysis used test labels to choose the F1 threshold, so its threshold metrics are retired.
 
